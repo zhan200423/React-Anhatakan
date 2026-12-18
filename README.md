@@ -1,16 +1,23 @@
-# React + Vite
+# Աշխատանքի դիմումների հետևում (Job Application Tracker)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React հավելված՝ աշխատանքի դիմումները գրանցելու, վերահսկելու և վիճակագրությունը հետևելու համար։
 
-Currently, two official plugins are available:
+## Հիմնական հնարավորություններ
+* **Դիմումների ցանկ.** Ընկերության, հաստիքի, ամսաթվի և ընթացիկ փուլի դիտում։
+* **CRUD գործողություններ.** Նոր դիմումի ավելացում, մանրամասների դիտում, խմբագրում և ջնջում։
+* **Փուլերի կառավարում.** «Ուղարկված», «Հարցազրույց», «Առաջարկ» և «Մերժում» (վերջին երեքը համարվում են պատասխան ստացած)։
+* **Զտում և դասավորում.** Զտում ըստ փուլի և դասավորում ըստ ամսաթվի (նորերը կամ հները սկզբում)։
+* **Արդյունքների ամփոփում.** Ընդհանուր դիմումների, պատասխան ստացածների թվի և տոկոսի ավտոմատ հաշվարկ։
+* **API ինտեգրացիա.** Տվյալները ստացվում և պահպանվում են `json-server`-ի (`db.json`) միջոցով՝ բեռնման, սխալի և դատարկ վիճակների մշակմամբ։
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Տեխնոլոգիաներ
+* React (Hooks, Context API, Custom Hooks)
+* Vite
+* CSS (`App.css`)
+* JSON Server (REST API)
 
-## React Compiler
+## Տեղադրում և գործարկում
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+1. **Տեղադրեք փաթեթները.**
+   ```bash
+   npm install
