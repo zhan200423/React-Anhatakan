@@ -19,6 +19,7 @@
 .app-title {
   margin: 0;
   font-size: 22px;
+  color: #ffffff;
 }
 
 .app-nav {
@@ -175,7 +176,7 @@
   padding: 6px 14px;
   border-radius: 6px;
   cursor: pointer;
-  color: inherit;
+  color: #ffffff;;
 }
 
 .btn-nav-active {

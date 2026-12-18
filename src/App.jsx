@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { BrowserRouter, Routes, Route, NavLink, useParams, useNavigate } from 'react-router-dom';
 import './App.css';
 
 // --- 1. Հաստատուններ (Constants) ---
@@ -14,7 +15,6 @@ function ApplicationsProvider({ children }) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // GET — Տվյալների բեռնում API-ից
   const loadData = useCallback(async () => {
     setIsLoading(true);
     setError(null);
@@ -36,7 +36,6 @@ function ApplicationsProvider({ children }) {
     loadData();
   }, [loadData]);
 
-  // POST — Նոր դիմումի ավելացում
   const addApplication = useCallback(async (newApp) => {
     try {
       const response = await fetch(API_URL, {
@@ -52,7 +51,6 @@ function ApplicationsProvider({ children }) {
     }
   }, []);
 
-  // PATCH — Դիմումի խմբագրում / փուլի փոփոխություն
   const updateApplication = useCallback(async (id, updatedFields) => {
     try {
       const response = await fetch(`${API_URL}/${id}`, {
@@ -70,7 +68,6 @@ function ApplicationsProvider({ children }) {
     }
   }, []);
 
-  // DELETE — Դիմումի ջնջում
   const deleteApplication = useCallback(async (id) => {
     try {
       const response = await fetch(`${API_URL}/${id}`, {
@@ -187,8 +184,9 @@ function ApplicationForm({ initialValues, onSubmit, onCancel }) {
   return (
     <form onSubmit={handleFormSubmit} className="form">
       <div className="field">
-        <label>Ընկերություն *</label>
+        <label htmlFor="company">Ընկերություն *</label>
         <input
+          id="company"
           ref={companyRef}
           name="company"
           value={values.company}
@@ -200,8 +198,9 @@ function ApplicationForm({ initialValues, onSubmit, onCancel }) {
       </div>
 
       <div className="field">
-        <label>Հաստիք *</label>
+        <label htmlFor="position">Հաստիք *</label>
         <input
+          id="position"
           name="position"
           value={values.position}
           onChange={handleChange}
@@ -212,8 +211,9 @@ function ApplicationForm({ initialValues, onSubmit, onCancel }) {
       </div>
 
       <div className="field">
-        <label>Դիմելու ամսաթիվ *</label>
+        <label htmlFor="appliedDate">Դիմելու ամսաթիվ *</label>
         <input
+          id="appliedDate"
           type="date"
           name="appliedDate"
           value={values.appliedDate}
@@ -224,8 +224,8 @@ function ApplicationForm({ initialValues, onSubmit, onCancel }) {
       </div>
 
       <div className="field">
-        <label>Փուլ</label>
-        <select name="status" value={values.status} onChange={handleChange} className="input">
+        <label htmlFor="status">Փուլ</label>
+        <select id="status" name="status" value={values.status} onChange={handleChange} className="input">
           {APPLICATION_STATUSES.map((s) => (
             <option key={s} value={s}>
               {s}
@@ -235,8 +235,9 @@ function ApplicationForm({ initialValues, onSubmit, onCancel }) {
       </div>
 
       <div className="field">
-        <label>Ակնկալվող աշխատավարձ (Դրամ)</label>
+        <label htmlFor="salary">Ակնկալվող աշխատավարձ (Դրամ)</label>
         <input
+          id="salary"
           type="number"
           name="salary"
           value={values.salary}
@@ -248,8 +249,9 @@ function ApplicationForm({ initialValues, onSubmit, onCancel }) {
       </div>
 
       <div className="field">
-        <label>Նշումներ</label>
+        <label htmlFor="notes">Նշումներ</label>
         <textarea
+          id="notes"
           name="notes"
           value={values.notes}
           onChange={handleChange}
@@ -272,12 +274,13 @@ function ApplicationForm({ initialValues, onSubmit, onCancel }) {
   );
 }
 
-// --- 5. Էջեր ---
-function ListPage({ onSelectApp }) {
+// --- 5. Էջեր (Pages) ---
+function ListPage() {
   const { applications, isLoading, error, loadData, addApplication } = useContext(ApplicationsContext);
   const [filterStatus, setFilterStatus] = useState('Բոլորը');
   const [sortOrder, setSortOrder] = useState('desc');
   const [showForm, setShowForm] = useState(false);
+  const navigate = useNavigate();
 
   const filteredAndSorted = useMemo(() => {
     return applications
@@ -349,8 +352,15 @@ function ListPage({ onSelectApp }) {
           {filteredAndSorted.map((app) => (
             <div
               key={app.id}
-              onClick={() => onSelectApp(app.id)}
+              onClick={() => navigate(`/applications/${app.id}`)}
               className="card card-clickable"
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  navigate(`/applications/${app.id}`);
+                }
+              }}
             >
               <div className="card-header">
                 <h3 className="card-title">{app.company}</h3>
@@ -366,23 +376,27 @@ function ListPage({ onSelectApp }) {
   );
 }
 
-function DetailPage({ appId, onBack }) {
-  const { applications, updateApplication, deleteApplication } = useContext(ApplicationsContext);
+function DetailPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { applications, updateApplication, deleteApplication, isLoading } = useContext(ApplicationsContext);
   const [isEditing, setIsEditing] = useState(false);
 
-  const app = applications.find((a) => a.id === appId);
+  if (isLoading) return <p className="loading-text">Բեռնվում է...</p>;
+
+  const app = applications.find((a) => String(a.id) === String(id));
   if (!app) {
     return (
       <div>
         <p>Դիմումը չի գտնվել։</p>
-        <button onClick={onBack} className="btn-secondary">Վերադառնալ</button>
+        <button onClick={() => navigate('/')} className="btn-secondary">Վերադառնալ ցանկին</button>
       </div>
     );
   }
 
   return (
     <div className="card">
-      <button onClick={onBack} className="btn-secondary btn-back">
+      <button onClick={() => navigate('/')} className="btn-secondary btn-back">
         ← Վերադառնալ ցանկին
       </button>
 
@@ -407,8 +421,9 @@ function DetailPage({ appId, onBack }) {
           <p><strong>Նշումներ՝</strong> {app.notes || 'Չկան նշումներ'}</p>
 
           <div className="status-changer">
-            <label><strong>Արագ փոխել փուլը. </strong></label>
+            <label htmlFor="quick-status"><strong>Արագ փոխել փուլը. </strong></label>
             <select
+              id="quick-status"
               value={app.status}
               onChange={(e) => updateApplication(app.id, { status: e.target.value })}
               className="input"
@@ -426,7 +441,7 @@ function DetailPage({ appId, onBack }) {
             <button
               onClick={async () => {
                 await deleteApplication(app.id);
-                onBack();
+                navigate('/');
               }}
               className="btn-danger"
             >
@@ -476,48 +491,40 @@ function SummaryPage() {
 
 // --- 6. Հիմնական հավելված (App) ---
 export default function App() {
-  const [page, setPage] = useState('list');
-  const [selectedId, setSelectedId] = useState(null);
-
   return (
     <ApplicationsProvider>
-      <div className="app-container">
-        <header className="app-header">
-          <h1 className="app-title">Աշխատանքի դիմումների հետևում</h1>
-          <nav className="app-nav">
-            <button
-              onClick={() => setPage('list')}
-              className={page === 'list' || page === 'detail' ? 'btn-nav-active' : 'btn-nav'}
-            >
-              Դիմումներ
-            </button>
-            <button
-              onClick={() => setPage('summary')}
-              className={page === 'summary' ? 'btn-nav-active' : 'btn-nav'}
-            >
-              Ամփոփում
-            </button>
-          </nav>
-        </header>
+      <BrowserRouter>
+        <div className="app-container">
+          <header className="app-header">
+            <h1 className="app-title">Աշխատանքի դիմումների հետևում</h1>
+            <nav className="app-nav">
+              <NavLink
+                to="/"
+                end
+                className={({ isActive }) => (isActive ? 'btn-nav-active' : 'btn-nav')}
+                style={{ textDecoration: 'none' }}
+              >
+                Դիմումներ
+              </NavLink>
+              <NavLink
+                to="/summary"
+                className={({ isActive }) => (isActive ? 'btn-nav-active' : 'btn-nav')}
+                style={{ textDecoration: 'none' }}
+              >
+                Ամփոփում
+              </NavLink>
+            </nav>
+          </header>
 
-        <main className="app-main">
-          {page === 'list' && (
-            <ListPage
-              onSelectApp={(id) => {
-                setSelectedId(id);
-                setPage('detail');
-              }}
-            />
-          )}
-          {page === 'detail' && (
-            <DetailPage
-              appId={selectedId}
-              onBack={() => setPage('list')}
-            />
-          )}
-          {page === 'summary' && <SummaryPage />}
-        </main>
-      </div>
+          <main className="app-main">
+            <Routes>
+              <Route path="/" element={<ListPage />} />
+              <Route path="/applications/:id" element={<DetailPage />} />
+              <Route path="/summary" element={<SummaryPage />} />
+            </Routes>
+          </main>
+        </div>
+      </BrowserRouter>
     </ApplicationsProvider>
   );
 }
