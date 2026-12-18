@@ -1,0 +1,40 @@
+{
+  "applications": [
+    {
+      "id": "1",
+      "company": "Picsart",
+      "position": "Junior Frontend Developer",
+      "appliedDate": "2026-12-01",
+      "status": "Հարցազրույց",
+      "salary": 450000,
+      "notes": "Տեխնիկական հարցազրույցը նշանակված է հաջորդ երեքշաբթի։"
+    },
+    {
+      "id": "2",
+      "company": "Krisp",
+      "position": "React Developer",
+      "appliedDate": "2026-12-05",
+      "status": "Ուղարկված",
+      "salary": 500000,
+      "notes": "Ուղարկվել է LinkedIn-ի միջոցով։"
+    },
+    {
+      "id": "3",
+      "company": "ServiceTitan",
+      "position": "Software Engineer Intern",
+      "appliedDate": "2026-11-28",
+      "status": "Առաջարկ",
+      "salary": 350000,
+      "notes": "Ստացել եմ աշխատանքի առաջարկ։"
+    },
+    {
+      "id": "4",
+      "company": "SoftConstruct",
+      "position": "UI/UX Developer",
+      "appliedDate": "2026-11-20",
+      "status": "Մերժում",
+      "salary": 400000,
+      "notes": "Փորձի պակասի պատճառով։"
+    }
+  ]
+}
